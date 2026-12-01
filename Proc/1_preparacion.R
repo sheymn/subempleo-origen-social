@@ -92,8 +92,11 @@ limpiar_cod <- function(x) {
   x
 }
 
+write.csv(contexto, "Input/data-proc/glosas_revision.csv",
+          row.names = FALSE, fileEncoding = "UTF-8")
+
 # 7. Leer la revisión
-revisado <- read.csv("glosas_revision.csv", colClasses = "character",
+revisado <- read.csv("Input/data-proc/glosas_revision_revisados.csv", colClasses = "character",
                      encoding = "UTF-8", na.strings = "") |>
   mutate(
     cod_final     = limpiar_cod(cod_final),
@@ -131,9 +134,9 @@ elsoc_ola6 <- ola6 |>
 tabla_ciuo_padre <- elsoc_ola6 |>
   distinct(glosa, ciuo_padre_2d, estado)
 
-saveRDS(tabla_ciuo_padre, "tabla_ciuo_padre.rds")
+saveRDS(tabla_ciuo_padre, "Input/data-proc/tabla_ciuo_padre.rds")
 
-tabla_vieja <- readRDS("tabla_ciuo_padre.rds")
+tabla_vieja <- readRDS("Input/data-proc/tabla_ciuo_padre.rds")
 
 glosas_nuevas <- datos_rellenos |>
   filter(ola == 7, act_princ %in% 1:3, educ %in% c(7, 9, 10)) |>
@@ -176,7 +179,7 @@ contexto_nuevo <- datos_rellenos |>
 ) |>
   arrange(prob, desc(n))
 
-write.csv(contexto_nuevo, "glosas_revision_nuevas.csv",
+write.csv(contexto_nuevo, "Input/data-proc/glosas_revision_nuevas.csv",
           row.names = FALSE, fileEncoding = "UTF-8")
 
 limpiar_cod <- function(x) {
@@ -185,7 +188,7 @@ limpiar_cod <- function(x) {
   x
 }
 
-tabla_nueva <- read.csv("glosas_revision_nuevas_revisado.csv", colClasses = "character",
+tabla_nueva <- read.csv("Input/data-proc/glosas_revision_nuevas_revisado.csv", colClasses = "character",
                         encoding = "UTF-8", na.strings = "") |>
   mutate(
     cod_final     = limpiar_cod(cod_final),
@@ -214,4 +217,4 @@ tabla_ciuo_padre <- bind_rows(tabla_vieja, tabla_nueva) |>
 
 nrow(tabla_ciuo_padre)                 # debe ser 424 + 67 = 491 (si no había repetidas)
 
-saveRDS(tabla_ciuo_padre, "tabla_ciuo_padre.rds")
+saveRDS(tabla_ciuo_padre, "Input/data-proc/tabla_ciuo_padre.rds")

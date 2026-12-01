@@ -6,7 +6,7 @@ pacman::p_load(
 )
 
 # Cargar datos
-datos2023 <- readRDS("datos2023.rds")
+datos2023 <- readRDS("Input/data-proc/datos2023.rds")
 
 # ---- Recodificar variables ----
 datos2023$sexo <- factor(datos2023$sexo,
@@ -20,7 +20,8 @@ var_label(datos2023) <- list(
   educ_padre_niveles   = "Nivel educativo de padre/madre",
   nivel_educ_3        = "Nivel educativo",
   edad                = "Edad",
-  sexo                = "Sexo"
+  sexo                = "Sexo",
+  subempleo_prof_lab = "Subempleo profesional"
 )
 
 # ---- Descriptivos ----
@@ -38,8 +39,7 @@ cap_cul_hist <- ggplot(datos2023, aes(x = cap_cul)) +
   scale_x_continuous(breaks = seq(1, 5, by = 0.5)) + 
   theme_bw()
 
-ggsave("cap_cul_hist.png", plot = cap_cul_hist, width = 6, height = 4, dpi = 300)
-
+ggsave("Output/graphs/cap_cul_hist.png", plot = cap_cul_hist, width = 6, height = 4, dpi = 300)
 
 # ---- Analisis Bivariado ----
 
@@ -61,9 +61,9 @@ tab_corr(
 ## ---- tablas de contingencia ----
 sjPlot::tab_xtab(datos2023$nivel_educ_3, datos2023$subempleo_prof_lab, show.row.prc = TRUE, show.col.prc = TRUE)
 
-sjPlot::tab_xtab(datos2023$educ_padre_niveles, datos2023$subempleo_prof_lab, show.row.prc = TRUE, show.col.prc = TRUE)
+sjPlot::tab_xtab(datos2023$subempleo_prof_lab, datos2023$educ_padre_niveles, show.row.prc = TRUE, show.col.prc = TRUE)
 
-sjPlot::tab_xtab(datos2023$egp3_padre, datos2023$subempleo_prof_lab, show.row.prc = TRUE, show.col.prc = TRUE)
+sjPlot::tab_xtab(datos2023$subempleo_prof_lab, datos2023$egp7_padre_etiqueta, show.row.prc = TRUE, show.col.prc = TRUE)
 
 sjPlot::tab_xtab(datos2023$educ_mapadres, datos2023$subempleo_prof, show.row.prc = TRUE, show.col.prc = TRUE)
 
@@ -71,58 +71,28 @@ sjPlot::tab_xtab(datos2023$cap_cul, datos2023$subempleo_prof_lab, show.row.prc =
 
 ## ---- educacion de los padres y subempleo ----
 
-ggplot(datos2023, aes(fill = subempleo_prof_lab, y = educ_padre_niveles )) +
-  geom_bar(position = "dodge")  +
-  labs(
-    y = "Nivel educativo de padre o madre",
-    fill = "Subempleo",
-    title = "Subempleo según educación de padre o madre"
-  ) + theme_minimal() + 
-  theme(
-    plot.title = element_text(face = "bold", size = 16, margin = margin(b = 12)),
-    axis.title.y = element_text(face = "italic", size = 11, margin = margin(r = 50)),
-    axis.title.x = element_text(face = "italic", size = 11, margin = margin(t = 12)),
-    
-    # Márgenes: arriba, derecha, abajo, izquierda (aumentamos 'l' a 30)
-    plot.margin = margin(t = 20, r = 30, b = 20, l = 30)
-  )
-
-ggplot(datos2023, aes(fill = subempleo_prof_lab, y = educ_padre_niveles)) +
-  geom_bar(position = "dodge") + 
-  labs(
-    y = "Nivel educativo de padre o madre",
-    fill = "Subempleo",
-    title = "Subempleo según educación de padre o madre"
-  ) + 
-  
-  theme_minimal() + 
-  theme(    
-    plot.title = element_text(face = "bold", size = 12, margin = margin(b = 12)),
-    
-    # Ejes y márgenes ajustados
-    axis.title.y = element_text(face = "italic", size = 11, margin = margin(r = 50)),
-    axis.title.x = element_text(face = "italic", size = 11, margin = margin(t = 12)),
-    plot.margin  = margin(t = 20, r = 30, b = 20, l = 30)
-  )
-
 ggplot(datos2023, aes(y = educ_padre_niveles, fill = subempleo_prof_lab)) +
   geom_bar(position = "dodge", linewidth = 0.2) +
   labs(
+    x = "Frecuencia", # Opcional: para reemplazar "count" por un término en español
     y = "Nivel educativo de padre o madre",
     fill = "Subempleo",
     title = "Subempleo según educación de padre o madre"
   ) + 
-  theme_minimal() + 
+  theme_minimal(base_size = 15) + # Aumenta el tamaño base de todos los textos (ejes, leyenda, ticks)
   theme(
-    plot.title   = element_text(face = "bold", size = 12, margin = margin(b = 12)),
-    axis.title.y = element_text(face = "italic", size = 11, margin = margin(r = 60)),
-    axis.title.x = element_text(face = "italic", size = 11, margin = margin(t = 12)),
-    plot.margin  = margin(t = 20, r = 30, b = 20, l = 30)
+    plot.title   = element_text(face = "bold", size = 18, margin = margin(b = 15)),
+    axis.title.y = element_text(face = "italic", size = 15, margin = margin(r = 15)),
+    axis.title.x = element_text(face = "italic", size = 15, margin = margin(t = 12)),
+    axis.text    = element_text(size = 13), # Tamaño específico para las categorías y números
+    legend.title = element_text(size = 14, face = "bold"),
+    legend.text  = element_text(size = 13),
+    plot.margin  = margin(t = 20, r = 30, b = 20, l = 20)
   )
+
 
 chi_results <- chisq.test(table(datos2023$educ_padre_niveles, datos2023$subempleo_prof))
 
-test <- chisq.test(tabla)
 chi_results$stdres
 
 residuos <- round(chi_results$stdres, 2)
@@ -138,10 +108,14 @@ tabla_final <- matrix(
 kbl(tabla_final, format = "html", align = "c") %>%
   kable_classic(full_width = FALSE, html_font = "Arial")
 
-## ---- Capital cultural y subempleo ----
-cor.test(datos2023$cap_cul, datos2023$subempleo_prof, method = "spearman")
+tidy(chi_results, exact = FALSE) %>%
+  nice_table()
 
-tidy(cor.test(datos2023$cap_cul, datos2023$subempleo_prof, method = "spearman", exact = FALSE)) %>%
+## ---- Capital cultural y subempleo ----
+cor.test(datos2023$cap_cul, datos2023$subempleo_prof)
+
+frq(datos2023$cap_cul)
+tidy(cor.test(datos2023$cap_cul, datos2023$subempleo_prof, exact = FALSE)) %>%
   nice_table()
   
 graf_capcul_subemp <- ggplot(subset(datos2023, !is.na(subempleo_prof_lab) & !is.na(cap_cul)), 
@@ -160,7 +134,7 @@ graf_capcul_subemp <- ggplot(subset(datos2023, !is.na(subempleo_prof_lab) & !is.
     axis.title = element_text(face = "plain", size = 11),
   )
 
-ggsave("graf_capcul_subemp.png", plot = graf_capcul_subemp, width = 6, height = 4, dpi = 300)
+ggsave("Output/graphs/graf_capcul_subemp.png", plot = graf_capcul_subemp, width = 6, height = 4, dpi = 300)
 
 ## ---- clase de origen y subempleo ----
 
@@ -217,7 +191,11 @@ chi_results_egp$stdres
 
 chi_results_egp
 
+egp_cor <- cor.test(datos2023$egp7_padre , datos2023$subempleo_prof)
+tidy(egp_cor) %>% nice_table()
+
 tidy(chi_results_egp) %>% nice_table()
+
 
 # ---- Modelo de regresión ----
 
@@ -237,6 +215,10 @@ datos_analisis <- datos2023 %>%
 
 # Verificar cuántos casos sobrevivieron y cuántos se perdieron
 nrow(datos_analisis) # Este será tu N definitivo para todos los modelos
+
+descriptivos_reg <- table1::table1(
+  ~ egp7_padre_etiqueta + cap_cul + educ_padre_niveles + nivel_educ_3 +
+    edad + sexo, data = datos_analisis)
 
 # 1. Convertir de texto a factor
 datos_analisis$egp7_padre_etiqueta <- as.factor(datos_analisis$egp7_padre_etiqueta)
@@ -314,7 +296,7 @@ se <- lapply(models, function(m) summary(m)$coefficients[, "Std. Error"])
 p <- lapply(models, function(m) summary(m)$coefficients[, "Pr(>|z|)"])
 
 stargazer(models,
-          type = "html", out = "regresion_or.htm",
+          type = "html", out = "Output/tables/regresion_or.htm",
           coef = or, se = se, p = p, # <--- Usar los SE originales aquí
           star.cutoffs = c(.1, .05, .01),
           dep.var.caption = "",
@@ -350,7 +332,7 @@ stargazer(models,
 
 
 stargazer(models,
-          type = "html", out = "regresion_logodds.htm",
+          type = "html", out = "Output/tables/regresion_logodds.htm",
           star.cutoffs = c(.1, .05, .01),
           dep.var.caption = "",
           dep.var.labels = "Subempleo por calificación",
@@ -382,13 +364,11 @@ stargazer(models,
           add.lines = filas_adicionales,
           single.row = TRUE)
 
-report::report(m7)
 
 frq(datos2023$educ_mapadres)
 
-
 stargazer(m7,
-          type = "html", out = "regresion_educ.htm",
+          type = "html", out = "Output/tables/regresion_educ.htm",
           star.cutoffs = c(.1, .05, .01),
           dep.var.caption = "",
           dep.var.labels = "(7)",
@@ -409,7 +389,7 @@ stargazer(m7,
 
 
 stargazer(m7,
-          type = "html", out = "regresion_educ.htm",
+          type = "html", out = "Output/tables/regresion_educ.htm",
           star.cutoffs = c(.1, .05, .01),
           dep.var.caption = "",
           dep.var.labels = "(7)",
@@ -430,7 +410,7 @@ stargazer(m7,
 
 stargazer(m7,
           type = "html", 
-          out = "regresion_educ.htm",
+          out = "Output/tables/regresion_educ_or.htm",
           # 1. Transformación a Odds Ratios e Intervalos de Confianza
           apply.coef = exp,
           ci = FALSE,
@@ -456,9 +436,4 @@ stargazer(m7,
           notes.align = "l",
           add.lines = filas_adicionales,
           single.row = TRUE)
-
-
-
-
-
 

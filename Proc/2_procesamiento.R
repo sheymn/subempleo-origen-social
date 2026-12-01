@@ -70,7 +70,7 @@ datos_rellenos <- datos |>
 
 
 # Cargar glosas corregidas a mano
-tabla_ciuo_padre <- readRDS("tabla_ciuo_padre.rds")
+tabla_ciuo_padre <- readRDS("Input/data-proc/tabla_ciuo_padre.rds")
 
 tabla_join <- tabla_ciuo_padre |>
   dplyr::filter(!is.na(glosa), nzchar(glosa), !is.na(ciuo_padre_2d)) |>
@@ -223,7 +223,7 @@ datos2023 <- datos2023 %>%
 
 n_emp_numerico_padre = case_when(
   relac_emp_padre == 5                 ~ 1,   # trabaja solo (el 0 rompe la función)
-  relac_emp_padre == 4                 ~ 3,   # patrón/a: marcador
+  relac_emp_padre == 4                 ~ 10,   # patrón/a: marcador
   padre_superv == 1                    ~ 1,   # asalariado que supervisa
   padre_superv == 2                    ~ 0,   # asalariado sin subordinados
   relac_emp_padre %in% c(1, 2, 3, 7)   ~ 0,   # asalariado sin dato de supervisión
@@ -268,6 +268,7 @@ n_emp_numerico_padre = case_when(
 
 table(is.na(tabla_ciuo_padre$ciuo_padre_2d))
 
+frq(datos2023$egp7_padre_etiqueta)
 
 # ---- Colapsar a 7 clases
 # Borra columnas de corridas anteriores (evita que el join las duplique)
@@ -329,4 +330,4 @@ colSums(is.na(matriz_cul))
 
 # ---- Guardar datos ----
 
-saveRDS(datos2023, "datos2023.rds")
+saveRDS(datos2023, "Input/data-proc/datos2023.rds")
